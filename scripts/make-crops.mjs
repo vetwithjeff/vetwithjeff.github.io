@@ -9,7 +9,8 @@ if (!src) {
   process.exit(1);
 }
 
-const CROP = { left: 420, top: 120, width: 780, height: 600 };
+// top 304 corta a barra azul do visor ("Falha AC") e o rotulo do farmaco; mantem Modo TCI, Ct, Cp/Ce e a seringa.
+const CROP = { left: 420, top: 304, width: 780, height: 416 };
 
 const meta = await sharp(src).metadata();
 if (meta.width !== 1200 || meta.height !== 1600) {

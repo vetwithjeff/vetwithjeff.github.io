@@ -48,7 +48,7 @@ Gera `public/favicon-32.png` (32 px) e `public/apple-touch-icon.png` (180 px, fu
 node scripts/make-crops.mjs "<caminho do BOMBA 2.jpeg original>"
 ```
 
-Recorta só a bomba TCI (sem o animal) e grava `src/assets/bomba-tci.jpeg`. A foto original não fica no repositório.
+Recorta só o visor, o teclado e a seringa da bomba TCI (sem o animal, sem a barra de alerta "Falha AC" e sem o rótulo do fármaco no topo do visor) e grava `src/assets/bomba-tci.jpeg`. A foto original não fica no repositório.
 
 ## CRMV
 
