@@ -25,14 +25,23 @@ const doseText = formatDose(precision.doseTarget);
     <p class="text" data-precision-intro>{precision.intro}</p>
     <div class="compare">
       {
-        precision.compare.map((c) => (
-          <div class="card" data-compare-card>
+        precision.compare.map((c, i) => (
+          <button type="button" class="card" data-compare-card data-mode={i === 0 ? "manual" : "tci"} aria-pressed={i === 1 ? "true" : "false"}>
             <h3>{c.title}</h3>
             <p>{c.text}</p>
-          </div>
+          </button>
         ))
       }
     </div>
+    <figure class="chart" data-chart data-mode="tci">
+      <svg viewBox="0 0 300 90" role="img" aria-label="Concentração do fármaco ao longo do tempo: na infusão manual ela oscila; na TCI fica perto do alvo.">
+        <line x1="0" y1="30" x2="300" y2="30" class="target" />
+        <text x="4" y="24" class="lbl">alvo</text>
+        <path class="curve manual" d="M0 85 L40 55 L80 22 L120 40 L160 18 L200 42 L240 26 L300 34" />
+        <path class="curve tci" d="M0 85 C30 50 50 31 80 30 L300 30" />
+      </svg>
+      <figcaption data-chart-caption>Toque em um modo para comparar a curva.</figcaption>
+    </figure>
     <p class="note" data-compare-note>{precision.compareNote}</p>
     <p class="dose">
       <span class="value" data-dose data-dose-target={String(precision.doseTarget)}>{doseText}</span>
@@ -41,6 +50,23 @@ const doseText = formatDose(precision.doseTarget);
     <p class="caption" data-dose-caption>{precision.doseCaption}</p>
   </div>
 </section>
+
+<script>
+  const chart = document.querySelector<HTMLElement>("[data-chart]");
+  const cards = [...document.querySelectorAll<HTMLButtonElement>("[data-compare-card]")];
+  const cap = document.querySelector<HTMLElement>("[data-chart-caption]");
+  const text: Record<string, string> = {
+    manual: "Infusão manual: a concentração oscila conforme os ajustes feitos à mão.",
+    tci: "TCI: a bomba calcula as variações e mantém a concentração perto do alvo.",
+  };
+  const pick = (mode: string) => {
+    if (!chart) return;
+    chart.dataset.mode = mode;
+    cards.forEach((c) => c.setAttribute("aria-pressed", String(c.dataset.mode === mode)));
+    if (cap) cap.textContent = text[mode];
+  };
+  cards.forEach((c) => c.addEventListener("click", () => pick(c.dataset.mode ?? "tci")));
+</script>
 
 <style>
   .precision {
@@ -85,6 +111,13 @@ const doseText = formatDose(precision.doseTarget);
     margin: 0 0 12px;
   }
   .card {
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+    border-top: 0;
+    border-right: 0;
+    border-bottom: 0;
+    transition: transform 0.2s, box-shadow 0.2s, background 0.2s;
     background: var(--white);
     border-left: 3px solid var(--green-900);
     border-radius: 10px;
@@ -101,6 +134,66 @@ const doseText = formatDose(precision.doseTarget);
     margin: 0;
     font-size: 0.85rem;
     color: color-mix(in srgb, var(--ink) 80%, transparent);
+  }
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 20px -12px rgba(20, 83, 45, 0.5);
+  }
+  .card[aria-pressed="true"] {
+    background: var(--green-900);
+    border-left-color: var(--green-300);
+  }
+  .card[aria-pressed="true"] h3,
+  .card[aria-pressed="true"] p {
+    color: var(--white);
+  }
+  .card:focus-visible {
+    outline: 2px solid var(--green-900);
+    outline-offset: 2px;
+  }
+  .chart {
+    margin: 0 0 14px;
+    background: var(--white);
+    border-radius: 12px;
+    padding: 12px 14px 10px;
+    max-width: 560px;
+  }
+  .chart svg {
+    display: block;
+    width: 100%;
+    height: auto;
+  }
+  .chart .target {
+    stroke: var(--green-300);
+    stroke-width: 1.5;
+    stroke-dasharray: 4 4;
+  }
+  .chart .lbl {
+    font-size: 9px;
+    font-weight: 800;
+    fill: var(--green-900);
+  }
+  .chart .curve {
+    fill: none;
+    stroke-width: 3;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: opacity 0.4s, stroke-width 0.3s;
+  }
+  .chart .manual {
+    stroke: #8a8a8a;
+  }
+  .chart .tci {
+    stroke: var(--green-900);
+  }
+  .chart[data-mode="tci"] .manual,
+  .chart[data-mode="manual"] .tci {
+    opacity: 0.12;
+  }
+  .chart figcaption {
+    margin-top: 6px;
+    font-size: 0.78rem;
+    color: color-mix(in srgb, var(--ink) 72%, transparent);
   }
   .note {
     margin: 0 0 20px;

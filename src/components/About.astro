@@ -4,6 +4,11 @@ import bomba from "../assets/bomba-1.jpeg";
 import { site } from "../content/site";
 
 const { about } = site;
+const tabs = [
+  { title: about.educationTitle, items: about.education },
+  { title: about.coursesTitle, items: about.courses },
+  { title: about.leaguesTitle, items: about.leagues },
+];
 ---
 
 <section class="about" id="sobre">
@@ -25,15 +30,45 @@ const { about } = site;
           loading="lazy"
         />
       </div>
-      <h3>{about.educationTitle}</h3>
-      <ul class="education">{about.education.map((c) => <li>{c}</li>)}</ul>
-      <h3>{about.coursesTitle}</h3>
-      <ul>{about.courses.map((c) => <li>{c}</li>)}</ul>
-      <h3>{about.leaguesTitle}</h3>
-      <ul>{about.leagues.map((c) => <li>{c}</li>)}</ul>
+      <div class="tabs" data-tabs>
+        <div class="tablist" role="tablist" aria-label="Credenciais">
+          {tabs.map((t, i) => (
+            <button type="button" role="tab" id={`tab-${i}`} aria-controls={`panel-${i}`} aria-selected={i === 0 ? "true" : "false"} tabindex={i === 0 ? 0 : -1}>
+              {t.title}<span class="count">{t.items.length}</span>
+            </button>
+          ))}
+        </div>
+        {tabs.map((t, i) => (
+          <div role="tabpanel" id={`panel-${i}`} aria-labelledby={`tab-${i}`} hidden={i !== 0}>
+            <ul>{t.items.map((c) => <li>{c}</li>)}</ul>
+          </div>
+        ))}
+      </div>
     </div>
   </div>
 </section>
+
+<script>
+  document.querySelectorAll<HTMLElement>("[data-tabs]").forEach((root) => {
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[role="tab"]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[role="tabpanel"]')];
+    const select = (i: number, focus = false) => {
+      tabs.forEach((t, k) => {
+        t.setAttribute("aria-selected", String(k === i));
+        t.tabIndex = k === i ? 0 : -1;
+        panels[k].hidden = k !== i;
+      });
+      if (focus) tabs[i].focus();
+    };
+    tabs.forEach((t, i) => {
+      t.addEventListener("click", () => select(i));
+      t.addEventListener("keydown", (e) => {
+        if (e.key === "ArrowRight") { e.preventDefault(); select((i + 1) % tabs.length, true); }
+        if (e.key === "ArrowLeft") { e.preventDefault(); select((i - 1 + tabs.length) % tabs.length, true); }
+      });
+    });
+  });
+</script>
 
 <style>
   .about {
@@ -85,13 +120,52 @@ const { about } = site;
     height: 200px;
     object-fit: cover;
   }
-  h3 {
-    font-family: var(--font-sans);
-    font-size: 0.7rem;
+  .tablist {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-bottom: 14px;
+  }
+  [role="tab"] {
+    cursor: pointer;
+    font: inherit;
+    font-size: 0.78rem;
     font-weight: 800;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    margin: 14px 0 8px;
+    padding: 8px 14px;
+    border-radius: 999px;
+    border: 1.5px solid color-mix(in srgb, var(--green-900) 30%, transparent);
+    background: transparent;
+    color: var(--green-900);
+    display: inline-flex;
+    gap: 8px;
+    align-items: center;
+    transition: background 0.2s, color 0.2s, transform 0.2s;
+  }
+  [role="tab"]:hover {
+    transform: translateY(-1px);
+  }
+  [role="tab"][aria-selected="true"] {
+    background: var(--green-900);
+    color: var(--white);
+    border-color: var(--green-900);
+  }
+  [role="tab"]:focus-visible {
+    outline: 2px solid var(--green-900);
+    outline-offset: 2px;
+  }
+  .count {
+    font-size: 0.68rem;
+    opacity: 0.7;
+  }
+  [role="tabpanel"] {
+    animation: tabin 0.35s ease both;
+  }
+  @keyframes tabin {
+    from { opacity: 0; transform: translateY(6px); }
+    to { opacity: 1; transform: none; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    [role="tabpanel"] { animation: none; }
   }
   ul {
     list-style: none;

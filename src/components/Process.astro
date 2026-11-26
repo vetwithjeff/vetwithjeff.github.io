@@ -4,7 +4,7 @@ import { site } from "../content/site";
 const { process } = site;
 ---
 
-<section class="process" id="como-trabalho">
+<section class="process" id="como-trabalho" data-stepper>
   <div class="inner">
     <h2 data-reveal>{process.title}</h2>
     <div class="steps">
@@ -12,10 +12,13 @@ const { process } = site;
       <ol>
         {
           process.steps.map((s, i) => (
-            <li data-step>
-              <span class="num" aria-hidden="true">{i + 1}</span>
-              <h3>{s.title}</h3>
-              <p>{s.text}</p>
+            <li data-step data-active={i === 0 ? "true" : "false"}>
+              <button type="button" class="head" data-step-btn aria-expanded={i === 0 ? "true" : "false"} aria-controls={`step-p-${i}`}>
+                <span class="num" aria-hidden="true">{i + 1}</span>
+                <span class="t">{s.title}</span>
+              </button>
+              <p id={`step-p-${i}`}>{s.text}</p>
+              <span class="bar" aria-hidden="true"></span>
             </li>
           ))
         }
@@ -23,6 +26,58 @@ const { process } = site;
     </div>
   </div>
 </section>
+
+<script>
+  const root = document.querySelector<HTMLElement>("[data-stepper]");
+  if (root) {
+    const steps = [...root.querySelectorAll<HTMLElement>("[data-step]")];
+    const btns = steps.map((s) => s.querySelector<HTMLButtonElement>("[data-step-btn]")!);
+    let timer: number | undefined;
+    const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const set = (i: number, focus = false) => {
+      steps.forEach((s, k) => {
+        s.dataset.active = String(k === i);
+        btns[k].setAttribute("aria-expanded", String(k === i));
+      });
+      root.dataset.current = String(i);
+      if (focus) btns[i].focus();
+    };
+    const stop = () => {
+      if (timer) window.clearInterval(timer);
+      timer = undefined;
+      root.dataset.auto = "false";
+    };
+    root.dataset.enhanced = "true";
+    root.dataset.auto = "false";
+    set(0);
+    btns.forEach((b, i) => {
+      b.addEventListener("click", () => { stop(); set(i); });
+      b.addEventListener("keydown", (e) => {
+        const k = e.key;
+        if (k !== "ArrowRight" && k !== "ArrowLeft" && k !== "ArrowDown" && k !== "ArrowUp") return;
+        e.preventDefault();
+        stop();
+        const d = k === "ArrowRight" || k === "ArrowDown" ? 1 : -1;
+        set((i + d + steps.length) % steps.length, true);
+      });
+    });
+    // percorre os passos sozinho ate o usuario interagir
+    if (!reduce) {
+      let seen = false;
+      new IntersectionObserver((es) => {
+        if (seen || !es[0].isIntersecting) return;
+        seen = true;
+        root.dataset.auto = "true";
+        let n = 0;
+        timer = window.setInterval(() => {
+          n += 1;
+          if (n >= steps.length) { stop(); return; }
+          set(n);
+        }, 2600);
+      }, { threshold: 0.5 }).observe(root);
+    }
+  }
+</script>
 
 <style>
   .process {
@@ -57,8 +112,52 @@ const { process } = site;
     gap: 22px;
   }
   li {
-    border-top: 3px solid var(--green-900);
+    position: relative;
+    border-top: 3px solid color-mix(in srgb, var(--green-900) 25%, transparent);
     padding-top: 10px;
+    transition: border-color 0.3s;
+  }
+  .head {
+    all: unset;
+    cursor: pointer;
+    display: block;
+    width: 100%;
+    box-sizing: border-box;
+  }
+  .head:focus-visible {
+    outline: 2px solid var(--green-900);
+    outline-offset: 4px;
+    border-radius: 6px;
+  }
+  .t {
+    display: block;
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin-top: 6px;
+  }
+  .bar {
+    display: none;
+  }
+  [data-enhanced] li[data-active="true"] {
+    border-top-color: var(--green-900);
+  }
+  [data-enhanced] li[data-active="false"] .num {
+    opacity: 0.35;
+  }
+  [data-enhanced] .num {
+    display: inline-block;
+    transition: opacity 0.3s, transform 0.3s;
+    transform-origin: left bottom;
+  }
+  [data-enhanced] li[data-active="true"] .num {
+    transform: scale(1.12);
+  }
+  [data-enhanced] li[data-active="false"] p {
+    display: none;
+  }
+  [data-enhanced] li:hover .num {
+    opacity: 1;
   }
   .num {
     display: block;
@@ -66,12 +165,6 @@ const { process } = site;
     font-size: 2.9rem;
     line-height: 1;
     color: var(--green-900);
-  }
-  h3 {
-    font-family: var(--font-sans);
-    font-size: 0.95rem;
-    font-weight: 800;
-    margin-top: 6px;
   }
   p {
     margin: 4px 0 0;

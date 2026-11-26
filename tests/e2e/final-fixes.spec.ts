@@ -142,7 +142,11 @@ test.describe("copia e SEO", () => {
     await page.goto("/");
     const about = page.locator("#sobre");
     await expect(about.locator(".role")).toHaveText(/Médico-veterinário · Anestesia veterinária/);
-    const text = await about.innerText();
+    let text = await about.innerText();
+    for (const tab of await about.getByRole("tab").all()) {
+      await tab.click();
+      text += " " + (await about.innerText());
+    }
     for (const part of [
       "LAAV — Liga Acadêmica de Anestesiologia Veterinária",
       "LACCAGA — Liga Acadêmica de Clínica, Cirurgia e Anestesiologia de Grandes Animais",
