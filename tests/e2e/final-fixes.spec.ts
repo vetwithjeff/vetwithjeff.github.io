@@ -138,6 +138,26 @@ test.describe("copia e SEO", () => {
     expect(about).toContain("Natal Pet Center (100 h, 2024)");
   });
 
+  test("Sobre conta a trajetoria: funcao, ligas, cursos com ano e bombeiro/desenvolvedor", async ({ page }) => {
+    await page.goto("/");
+    const about = page.locator("#sobre");
+    await expect(about.locator(".role")).toHaveText(/Médico-veterinário · Anestesia veterinária/);
+    const text = await about.innerText();
+    for (const part of [
+      "LAAV — Liga Acadêmica de Anestesiologia Veterinária",
+      "LACCAGA — Liga Acadêmica de Clínica, Cirurgia e Anestesiologia de Grandes Animais",
+      "Anestesia total intravenosa — TIVAVET (2025)",
+      "Fluidoterapia em cães e gatos (2024)",
+      "Urgência e emergência na rotina clínica de cães e gatos (2024)",
+      "Corpo de Bombeiros do Rio Grande do Norte",
+      "desenvolvedor",
+    ]) {
+      expect(text).toContain(part);
+    }
+    // texto mais rico: tres paragrafos de corpo alem da funcao
+    expect(await about.locator(".text p:not(.role)").count()).toBe(3);
+  });
+
   test("B JSON-LD tem logo e image absolutos; descricao local", async ({ page }) => {
     await page.goto("/");
     const data = JSON.parse((await page.locator('script[type="application/ld+json"]').textContent()) ?? "");
