@@ -1,0 +1,192 @@
+---
+import { Image } from "astro:assets";
+import foto from "../assets/hero-cirurgia.jpeg";
+import { site } from "../content/site";
+import { buildWhatsAppUrl } from "../lib/whatsapp";
+
+const { hero, crmv } = site;
+const waUrl = buildWhatsAppUrl({});
+const lines = hero.titleLines.map((line) => {
+  const i = line.indexOf(hero.accentWord);
+  return i < 0
+    ? { before: line, accent: "", after: "" }
+    : {
+        before: line.slice(0, i),
+        accent: hero.accentWord,
+        after: line.slice(i + hero.accentWord.length),
+      };
+});
+---
+
+<section class="hero" id="top">
+  <div class="copy">
+    <span class="chip" data-reveal>● {hero.chip}</span>
+    <h1>
+      {
+        lines.map((l) => (
+          <span class="line" data-hero-line>
+            {l.before}
+            {l.accent && (
+              <em>
+                {l.accent}
+                <span class="underline" data-hero-underline aria-hidden="true" />
+              </em>
+            )}
+            {l.after}
+          </span>
+        ))
+      }
+    </h1>
+    <p class="subtitle" data-reveal>{hero.subtitle}</p>
+    <div class="actions">
+      <a
+        class="btn primary"
+        data-hero-cta
+        data-magnetic
+        href={waUrl}
+        target="_blank"
+        rel="noopener">{hero.primaryCta}</a
+      >
+      <a class="btn secondary" href="#como-trabalho">{hero.secondaryCta}</a>
+    </div>
+    {crmv && <p class="crmv" data-reveal>{site.brand} · {site.crmvLabel} {crmv}</p>}
+  </div>
+  <div class="portrait">
+    <div class="frame" data-parallax>
+      <Image
+        src={foto}
+        alt={hero.imageAlt}
+        width={907}
+        widths={[480, 640, 720, 907]}
+        sizes="(min-width: 900px) 420px, calc(100vw - 40px)"
+        loading="eager"
+        fetchpriority="high"
+      />
+    </div>
+    <div class="badge" data-badge>
+      <b>{hero.badge}</b>
+      <span>{hero.badgeNote}</span>
+    </div>
+  </div>
+</section>
+
+<style>
+  .hero {
+    display: grid;
+    gap: 32px;
+    padding: 32px 20px 40px;
+    align-items: center;
+    overflow-x: clip;
+  }
+  .chip {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green-900);
+    background: var(--green-100);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  h1 {
+    font-size: clamp(2.75rem, 13vw, 4.5rem);
+    line-height: 0.98;
+    margin: 16px 0;
+  }
+  .line {
+    display: block;
+  }
+  em {
+    position: relative;
+    font-style: italic;
+    color: var(--green-900);
+  }
+  .underline {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: -0.04em;
+    height: 0.07em;
+    background: var(--green-300);
+    border-radius: 2px;
+    transform-origin: left center;
+  }
+  .subtitle {
+    max-width: 380px;
+    margin: 0 0 22px;
+    font-size: 0.95rem;
+    color: color-mix(in srgb, var(--ink) 72%, transparent);
+  }
+  .actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+  .btn {
+    font-size: 0.85rem;
+    font-weight: 800;
+    padding: 13px 24px;
+    border-radius: 999px;
+    text-decoration: none;
+    border: 1.5px solid var(--green-900);
+  }
+  .primary {
+    background: var(--green-900);
+    color: var(--white);
+  }
+  .secondary {
+    background: var(--white);
+    color: var(--green-900);
+  }
+  .crmv {
+    margin: 14px 0 0;
+    font-size: 0.75rem;
+    color: color-mix(in srgb, var(--ink) 65%, transparent);
+  }
+  .portrait {
+    position: relative;
+    max-width: 420px;
+    width: 100%;
+    justify-self: center;
+  }
+  .frame {
+    border-radius: 20px;
+    overflow: hidden;
+  }
+  .frame :global(img) {
+    display: block;
+    width: 100%;
+    height: auto;
+    aspect-ratio: 4 / 5;
+    object-fit: cover;
+    /* Mantem rostos e foco cirurgico no quadro; o campo azul fica so na base. */
+    object-position: 50% 12%;
+  }
+  .badge {
+    position: absolute;
+    left: 12px;
+    bottom: 22px;
+    max-width: calc(100% - 24px);
+    background: var(--white);
+    border-radius: 12px;
+    padding: 10px 14px;
+    box-shadow: 0 6px 20px rgb(0 0 0 / 0.14);
+    font-size: 0.75rem;
+    line-height: 1.35;
+  }
+  .badge b {
+    display: block;
+    color: var(--green-900);
+  }
+  @media (min-width: 900px) {
+    .hero {
+      grid-template-columns: 1.5fr 0.9fr;
+      gap: 40px;
+      padding: 48px 40px 56px;
+    }
+    .badge {
+      left: -18px;
+    }
+  }
+</style>

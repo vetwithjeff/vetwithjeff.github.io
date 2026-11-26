@@ -1,0 +1,98 @@
+---
+import { site } from "../content/site";
+
+const { process } = site;
+---
+
+<section class="process" id="como-trabalho">
+  <div class="inner">
+    <h2 data-reveal>{process.title}</h2>
+    <div class="steps">
+      <span class="line" data-step-line aria-hidden="true"></span>
+      <ol>
+        {
+          process.steps.map((s, i) => (
+            <li data-step>
+              <span class="num" aria-hidden="true">{i + 1}</span>
+              <h3>{s.title}</h3>
+              <p>{s.text}</p>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .process {
+    padding: 56px 20px;
+  }
+  .inner {
+    max-width: 1040px;
+    margin: 0 auto;
+  }
+  h2 {
+    font-size: clamp(2rem, 7vw, 2.75rem);
+    margin-bottom: 28px;
+  }
+  .steps {
+    position: relative;
+  }
+  .line {
+    display: none;
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 3px;
+    background: var(--green-300);
+    transform-origin: left center;
+  }
+  ol {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    gap: 22px;
+  }
+  li {
+    border-top: 3px solid var(--green-900);
+    padding-top: 10px;
+  }
+  .num {
+    display: block;
+    font-family: var(--font-serif);
+    font-size: 2.9rem;
+    line-height: 1;
+    color: var(--green-900);
+  }
+  h3 {
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin-top: 6px;
+  }
+  p {
+    margin: 4px 0 0;
+    font-size: 0.85rem;
+    color: color-mix(in srgb, var(--ink) 72%, transparent);
+  }
+  @media (min-width: 640px) {
+    ol {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+  @media (min-width: 960px) {
+    .process {
+      padding: 80px 40px;
+    }
+    .line {
+      display: block;
+    }
+    ol {
+      grid-template-columns: repeat(4, 1fr);
+      gap: 20px;
+    }
+  }
+</style>

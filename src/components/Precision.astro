@@ -1,0 +1,153 @@
+---
+import { Image } from "astro:assets";
+import bomba from "../assets/bomba-tci.jpeg";
+import { site } from "../content/site";
+import { formatDose } from "../lib/format";
+
+const { precision } = site;
+const doseText = formatDose(precision.doseTarget);
+---
+
+<section class="precision" id="anestesia">
+  <div class="photo" data-reveal>
+    <Image
+      src={bomba}
+      alt={precision.imageAlt}
+      width={780}
+      widths={[480, 640, 780]}
+      sizes="(min-width: 900px) 41vw, 100vw"
+      loading="lazy"
+    />
+  </div>
+  <div class="copy" data-reveal>
+    <span class="chip">{precision.label}</span>
+    <h2>{precision.title}</h2>
+    <p class="text" data-precision-intro>{precision.intro}</p>
+    <div class="compare">
+      {
+        precision.compare.map((c) => (
+          <div class="card" data-compare-card>
+            <h3>{c.title}</h3>
+            <p>{c.text}</p>
+          </div>
+        ))
+      }
+    </div>
+    <p class="note" data-compare-note>{precision.compareNote}</p>
+    <p class="dose">
+      <span class="value" data-dose data-dose-target={String(precision.doseTarget)}>{doseText}</span>
+      <span class="unit">{precision.doseUnit}</span>
+    </p>
+    <p class="caption" data-dose-caption>{precision.doseCaption}</p>
+  </div>
+</section>
+
+<style>
+  .precision {
+    display: grid;
+    background: color-mix(in srgb, var(--green-100) 55%, var(--white));
+  }
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 220px;
+    object-fit: cover;
+  }
+  .copy {
+    padding: 32px 20px 40px;
+  }
+  .chip {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green-900);
+    background: var(--green-100);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  h2 {
+    font-size: clamp(2rem, 7vw, 2.75rem);
+    margin: 12px 0 10px;
+  }
+  .text {
+    margin: 0 0 16px;
+    max-width: 560px;
+    font-size: 0.9rem;
+    color: color-mix(in srgb, var(--ink) 72%, transparent);
+  }
+  .compare {
+    display: grid;
+    gap: 12px;
+    margin: 0 0 12px;
+  }
+  .card {
+    background: var(--white);
+    border-left: 3px solid var(--green-900);
+    border-radius: 10px;
+    padding: 14px 16px;
+    min-width: 0;
+  }
+  .card h3 {
+    font-family: var(--font-sans);
+    font-size: 0.95rem;
+    font-weight: 800;
+    margin: 0 0 4px;
+  }
+  .card p {
+    margin: 0;
+    font-size: 0.85rem;
+    color: color-mix(in srgb, var(--ink) 80%, transparent);
+  }
+  .note {
+    margin: 0 0 20px;
+    max-width: 560px;
+    font-size: 0.8rem;
+    color: color-mix(in srgb, var(--ink) 72%, transparent);
+  }
+  .caption {
+    margin: 8px 0 0;
+    font-size: 0.8rem;
+    color: color-mix(in srgb, var(--ink) 72%, transparent);
+  }
+  .dose {
+    display: inline-flex;
+    align-items: baseline;
+    gap: 8px;
+    background: var(--ink);
+    color: var(--white);
+    padding: 10px 20px;
+    border-radius: 14px;
+    margin: 0;
+  }
+  .value {
+    font-family: var(--font-serif);
+    font-size: 3rem;
+    line-height: 1;
+    color: var(--green-300);
+  }
+  .unit {
+    font-size: 0.85rem;
+    font-weight: 600;
+  }
+  @media (min-width: 640px) {
+    .compare {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+  @media (min-width: 900px) {
+    .precision {
+      grid-template-columns: 0.9fr 1.3fr;
+    }
+    .photo :global(img) {
+      height: 100%;
+      min-height: 340px;
+      max-height: 460px;
+    }
+    .copy {
+      padding: 56px 48px;
+      align-self: center;
+    }
+  }
+</style>

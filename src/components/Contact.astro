@@ -1,0 +1,101 @@
+---
+import { site } from "../content/site";
+import { buildWhatsAppText, buildWhatsAppUrl, WHATSAPP_BASE } from "../lib/whatsapp";
+
+const { contact } = site;
+const waUrl = buildWhatsAppUrl({});
+const defaultText = buildWhatsAppText({});
+---
+
+<section class="contact" id="contato">
+  <div class="inner" data-reveal>
+    <h2>{contact.title}</h2>
+    <p class="lead">{contact.subtitle}</p>
+    <form id="contact-form" action={WHATSAPP_BASE} method="get" target="_blank" rel="noopener">
+      <input type="hidden" name="text" value={defaultText} />
+      <label>
+        {contact.nameLabel}
+        <input type="text" name="name" autocomplete="name" />
+      </label>
+      <label>
+        {contact.caseTypeLabel}
+        <select name="caseType">
+          <option value="" selected>{contact.caseTypePlaceholder}</option>
+          {contact.caseTypes.map((t) => <option value={t}>{t}</option>)}
+        </select>
+      </label>
+      <label>
+        {contact.messageLabel}
+        <textarea name="message" rows="3" data-lenis-prevent></textarea>
+      </label>
+      <button type="submit" data-magnetic>{contact.submitLabel}</button>
+    </form>
+    <p class="direct">
+      {contact.directLabel}:
+      <a href={waUrl} target="_blank" rel="noopener">{site.phoneDisplay}</a>
+    </p>
+  </div>
+</section>
+
+<script>
+  import "../scripts/contact-form";
+</script>
+
+<style>
+  .contact {
+    background: var(--green-100);
+    padding: 48px 20px;
+  }
+  .inner {
+    max-width: 520px;
+    margin: 0 auto;
+  }
+  h2 {
+    font-size: clamp(2rem, 8vw, 2.75rem);
+  }
+  .lead {
+    margin: 10px 0 24px;
+    color: color-mix(in srgb, var(--ink) 82%, transparent);
+  }
+  form {
+    display: grid;
+    gap: 14px;
+  }
+  label {
+    display: grid;
+    gap: 6px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  input,
+  select,
+  textarea {
+    font: inherit;
+    font-weight: 400;
+    padding: 12px 14px;
+    border: 1.5px solid var(--green-300);
+    border-radius: 12px;
+    background: var(--white);
+    color: var(--ink);
+    width: 100%;
+  }
+  button {
+    font: inherit;
+    font-size: 0.9rem;
+    font-weight: 800;
+    padding: 14px 24px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--green-900);
+    color: var(--white);
+    cursor: pointer;
+  }
+  .direct {
+    margin: 18px 0 0;
+    font-size: 0.85rem;
+  }
+  .direct a {
+    color: var(--green-900);
+    font-weight: 800;
+  }
+</style>

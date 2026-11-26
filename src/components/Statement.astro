@@ -1,0 +1,40 @@
+---
+import { site } from "../content/site";
+
+const words = site.statement.split(" ");
+---
+
+<section class="statement">
+  <p>
+    {
+      words.map((w, i) => (
+        <>
+          <span data-statement-word>{w}</span>
+          {i < words.length - 1 ? " " : ""}
+        </>
+      ))
+    }
+  </p>
+</section>
+
+<style>
+  .statement {
+    padding: 64px 20px;
+  }
+  [data-statement-word] {
+    display: inline-block;
+  }
+  p {
+    margin: 0 auto;
+    max-width: 960px;
+    font-family: var(--font-serif);
+    font-size: clamp(2rem, 8vw, 4.25rem);
+    line-height: 1.08;
+    overflow-wrap: break-word;
+  }
+  @media (min-width: 900px) {
+    .statement {
+      padding: 96px 40px;
+    }
+  }
+</style>

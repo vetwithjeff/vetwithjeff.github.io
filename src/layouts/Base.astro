@@ -1,0 +1,70 @@
+---
+import "@fontsource/instrument-serif/400.css";
+import "@fontsource/manrope/400.css";
+import "@fontsource/manrope/600.css";
+import "@fontsource/manrope/800.css";
+import "@fontsource/instrument-serif/400-italic.css";
+import "../styles/global.css";
+import { site } from "../content/site";
+import { robotsContent } from "../lib/seo";
+
+interface Props {
+  title: string;
+  description: string;
+}
+
+const { title, description } = Astro.props;
+const canonical = new URL(Astro.url.pathname, Astro.site).href;
+const logoUrl = new URL("/logo.png", Astro.site).href;
+const robots = robotsContent(site.crmv);
+const jsonLd = {
+  "@context": "https://schema.org",
+  "@type": "VeterinaryCare",
+  name: site.brand,
+  url: canonical,
+  telephone: `+${site.phoneE164}`,
+  email: site.email,
+  areaServed: site.city,
+  logo: logoUrl,
+  image: logoUrl,
+};
+---
+
+<!doctype html>
+<html lang="pt-BR">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title}</title>
+    <meta name="description" content={description} />
+    {robots && <meta name="robots" content={robots} />}
+    <link rel="icon" type="image/png" sizes="32x32" href="/favicon-32.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+    <link rel="canonical" href={canonical} />
+    <meta property="og:title" content={title} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+    <meta property="og:locale" content="pt_BR" />
+    <script is:inline>
+      (function () {
+        // Se o pacote de animacao nao chegar a tempo, a pagina volta ao modo estatico e visivel.
+        var SAFETY_TIMEOUT_MS = 1500;
+        var d = document.documentElement;
+        if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+          d.classList.add("js");
+          setTimeout(function () {
+            if (window.__motionReady !== true) d.classList.remove("js");
+          }, SAFETY_TIMEOUT_MS);
+        }
+      })();
+    </script>
+    <script type="application/ld+json" set:html={JSON.stringify(jsonLd)} />
+  </head>
+  <body>
+    <slot />
+    <script>
+      import "../scripts/motion";
+    </script>
+  </body>
+</html>

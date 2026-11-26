@@ -1,0 +1,111 @@
+---
+import { Image } from "astro:assets";
+import bomba from "../assets/bomba-1.jpeg";
+import { site } from "../content/site";
+
+const { about } = site;
+---
+
+<section class="about" id="sobre">
+  <div class="inner">
+    <div class="text" data-reveal>
+      <span class="chip">{about.label}</span>
+      <h2>{about.fullName}</h2>
+      {about.paragraphs.map((p) => <p>{p}</p>)}
+    </div>
+    <div class="side" data-reveal>
+      <div class="photo">
+        <Image
+          src={bomba}
+          alt={about.imageAlt}
+          width={480}
+          widths={[320, 480, 640, 960]}
+          sizes="(min-width: 900px) 30vw, 90vw"
+          loading="lazy"
+        />
+      </div>
+      <h3>{about.educationTitle}</h3>
+      <ul class="education">{about.education.map((c) => <li>{c}</li>)}</ul>
+      <h3>{about.coursesTitle}</h3>
+      <ul>{about.courses.map((c) => <li>{c}</li>)}</ul>
+      <h3>{about.leaguesTitle}</h3>
+      <ul>{about.leagues.map((c) => <li>{c}</li>)}</ul>
+    </div>
+  </div>
+</section>
+
+<style>
+  .about {
+    padding: 56px 20px;
+  }
+  .inner {
+    max-width: 1040px;
+    margin: 0 auto;
+    display: grid;
+    gap: 32px;
+  }
+  .chip {
+    display: inline-block;
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    color: var(--green-900);
+    background: var(--green-100);
+    padding: 6px 12px;
+    border-radius: 999px;
+  }
+  h2 {
+    font-size: clamp(1.9rem, 6.5vw, 2.6rem);
+    margin: 12px 0 14px;
+  }
+  .text p {
+    margin: 0 0 12px;
+    max-width: 520px;
+    font-size: 0.95rem;
+  }
+  .photo {
+    border-radius: 16px;
+    overflow: hidden;
+    margin-bottom: 18px;
+  }
+  .photo :global(img) {
+    display: block;
+    width: 100%;
+    height: 200px;
+    object-fit: cover;
+  }
+  h3 {
+    font-family: var(--font-sans);
+    font-size: 0.7rem;
+    font-weight: 800;
+    letter-spacing: 0.1em;
+    text-transform: uppercase;
+    margin: 14px 0 8px;
+  }
+  ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
+  li {
+    font-size: 0.8rem;
+    font-weight: 600;
+    color: var(--green-900);
+    border: 1.5px solid var(--green-300);
+    border-radius: 999px;
+    padding: 5px 12px;
+  }
+  @media (min-width: 900px) {
+    .about {
+      padding: 80px 40px;
+    }
+    .inner {
+      grid-template-columns: 1.2fr 0.9fr;
+      gap: 56px;
+    }
+  }
+</style>

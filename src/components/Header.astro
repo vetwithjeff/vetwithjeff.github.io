@@ -1,0 +1,74 @@
+---
+import { Image } from "astro:assets";
+import logo from "../assets/logo.png";
+import { site } from "../content/site";
+import { buildWhatsAppUrl } from "../lib/whatsapp";
+
+const waUrl = buildWhatsAppUrl({});
+---
+
+<header class="header">
+  <a class="brand" href="#top" aria-label={site.brand}>
+    <Image src={logo} alt={site.logoAlt} width={44} height={44} densities={[1, 2]} loading="eager" />
+  </a>
+  <nav aria-label={site.navLabel}>
+    {site.nav.map((item) => <a href={item.href}>{item.label}</a>)}
+  </nav>
+  <a class="btn" data-magnetic href={waUrl} target="_blank" rel="noopener">{site.headerCta}</a>
+</header>
+
+<style>
+  /*
+    Decisao: abaixo de 760px o menu continua oculto (sem hamburguer: YAGNI). O cabecalho
+    mostra logo + botao do WhatsApp e, por ser sticky, o botao fica sempre a vista.
+    A altura (~69-72px) esta refletida em `html { scroll-padding-top }` no global.css.
+  */
+  .header {
+    position: sticky;
+    top: 0;
+    z-index: 50;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 20px;
+    border-bottom: 1px solid var(--green-100);
+    background: var(--white);
+  }
+  .brand :global(img) {
+    display: block;
+    height: 44px;
+    width: auto;
+  }
+  nav {
+    display: none;
+    gap: 22px;
+    font-size: 0.8rem;
+    font-weight: 600;
+  }
+  nav a {
+    color: var(--ink);
+    text-decoration: none;
+  }
+  nav a:hover {
+    color: var(--green-900);
+  }
+  .btn {
+    background: var(--green-900);
+    color: var(--white);
+    font-size: 0.8rem;
+    font-weight: 800;
+    padding: 11px 20px;
+    border-radius: 999px;
+    text-decoration: none;
+    white-space: nowrap;
+  }
+  @media (min-width: 760px) {
+    .header {
+      padding: 14px 40px;
+    }
+    nav {
+      display: flex;
+    }
+  }
+</style>

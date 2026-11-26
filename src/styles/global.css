@@ -1,0 +1,112 @@
+@import "./tokens.css";
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  /* Cabecalho sticky (~72px): ancoras e foco nao ficam sob ele. */
+  scroll-padding-top: 84px;
+}
+
+body {
+  margin: 0;
+  background: var(--white);
+  color: var(--ink);
+  font-family: var(--font-sans);
+  line-height: 1.6;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  line-height: 1.05;
+  margin: 0;
+}
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
+  outline: 2px solid var(--green-900);
+  outline-offset: 3px;
+}
+
+#progress {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 3px;
+  background: var(--green-900);
+  transform-origin: left center;
+  transform: scaleX(0);
+  z-index: 100;
+  pointer-events: none;
+}
+
+html.js [data-reveal]:not(.is-revealed) {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+/* Estados iniciais das animacoes de secao; so existem com `html.js` e terminam em `.is-in`. */
+html.js [data-hero-line]:not(.is-in) {
+  opacity: 0;
+}
+html.js [data-hero-underline]:not(.is-in) {
+  transform: scaleX(0);
+}
+html.js [data-badge]:not(.is-in),
+html.js [data-step]:not(.is-in) {
+  opacity: 0;
+}
+html.js [data-step-line]:not(.is-in) {
+  transform: scaleX(0);
+}
+
+#cursor {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 36px;
+  height: 36px;
+  border: 1.5px solid var(--green-900);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 110;
+  opacity: 0;
+  transition: opacity 0.25s;
+}
+#cursor.is-visible {
+  opacity: 0.75;
+}
+
+@media print {
+  [data-reveal],
+  [data-step],
+  [data-hero-line],
+  [data-badge],
+  [data-statement-word] {
+    opacity: 1 !important;
+    transform: none !important;
+  }
+  [data-hero-underline],
+  [data-step-line] {
+    transform: none !important;
+  }
+  #progress,
+  #cursor {
+    display: none !important;
+  }
+  .header {
+    position: static !important;
+  }
+}

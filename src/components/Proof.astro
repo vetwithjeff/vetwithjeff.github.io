@@ -1,0 +1,54 @@
+---
+import { site } from "../content/site";
+---
+
+<section class="proof" aria-label={site.proofLabel}>
+  <ul>
+    {
+      site.proof.map((p) => (
+        <li data-reveal>
+          <b class="sigla" data-count data-count-final={p.label}>{p.label}</b>
+          <span class="caption">{p.caption}</span>
+        </li>
+      ))
+    }
+  </ul>
+</section>
+
+<style>
+  .proof {
+    background: var(--green-900);
+    color: var(--white);
+    padding: 24px 20px;
+  }
+  ul {
+    list-style: none;
+    margin: 0 auto;
+    padding: 0;
+    max-width: 960px;
+    display: grid;
+    gap: 20px;
+    text-align: center;
+  }
+  .sigla {
+    display: block;
+    font-family: var(--font-serif);
+    font-weight: 400;
+    font-size: 2.25rem;
+    line-height: 1;
+  }
+  .caption {
+    display: block;
+    margin-top: 4px;
+    font-size: 0.75rem;
+    opacity: 0.85;
+  }
+  @media (min-width: 640px) {
+    .proof {
+      padding: 28px 40px;
+    }
+    ul {
+      grid-template-columns: repeat(3, 1fr);
+    }
+  }
+</style>
